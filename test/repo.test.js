@@ -66,7 +66,7 @@ test('branding: title, menubar span, palette icon, tagline', () => {
   assert.ok(menubar, 'menubar should exist');
   assert.ok(menubar.includes('<span>CSS</span>'));
   assert.ok(menubar.includes('icon="lucide:palette"'));
-  assert.ok(menubar.includes('Make your HTML look good'));
+  assert.ok(menubar.includes('Make your web page look good'));
 });
 
 test('footer licence link', () => {
