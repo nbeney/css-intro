@@ -233,14 +233,18 @@
     var list = buildExampleList(opts.catalog);
     var index = -1;
 
+    // Example strings may be written with the content on its own lines (a newline right
+    // after the opening backtick and before the closing one); trim those edge newlines.
+    function trimEOL(s) { return typeof s === 'string' ? s.replace(/^\r?\n/, '').replace(/\r?\n[ \t]*$/, '') : ''; }
+
     function loadExample(x) {
       var i = typeof x === 'number' ? x : list.indexOf(x);
       if (!(i >= 0 && i < list.length) || i !== Math.floor(i)) return false;
       var ex = list[i];
       index = i;
-      if (typeof opts.setGuide === 'function') opts.setGuide(typeof ex.guide === 'string' ? ex.guide : '');
-      if (typeof opts.setHtml === 'function') opts.setHtml(ex.html);
-      if (typeof opts.setCss === 'function') opts.setCss(ex.css);
+      if (typeof opts.setGuide === 'function') opts.setGuide(trimEOL(ex.guide));
+      if (typeof opts.setHtml === 'function') opts.setHtml(trimEOL(ex.html));
+      if (typeof opts.setCss === 'function') opts.setCss(trimEOL(ex.css));
       if (typeof opts.onUpdate === 'function') opts.onUpdate();
       return true;
     }
