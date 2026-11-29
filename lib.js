@@ -238,6 +238,7 @@
       if (!(i >= 0 && i < list.length) || i !== Math.floor(i)) return false;
       var ex = list[i];
       index = i;
+      if (typeof opts.setGuide === 'function') opts.setGuide(typeof ex.guide === 'string' ? ex.guide : '');
       if (typeof opts.setHtml === 'function') opts.setHtml(ex.html);
       if (typeof opts.setCss === 'function') opts.setCss(ex.css);
       if (typeof opts.onUpdate === 'function') opts.onUpdate();

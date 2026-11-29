@@ -2,6 +2,14 @@ window.CSSI_EXAMPLES = {
   'Basics': [
     {
       title: 'Element selectors',
+      guide: `<h3>Element selectors</h3>
+<p>A CSS rule has a <b>selector</b> (which elements to style) and <b>declarations</b> (how to style them). The selector <code>p</code> matches every <code>&lt;p&gt;</code> element on the page.</p>
+<h4>Try it</h4>
+<ol>
+<li>In the CSS pane, change <code>darkblue</code> to <code>green</code> and watch the heading change.</li>
+<li>Change <code>font-size: 20px</code> to <code>30px</code>. Both paragraphs grow, because one rule styles them all.</li>
+<li>Add a new rule for <code>body</code> with <code>background: lightyellow;</code>.</li>
+</ol>`,
       html: `<!DOCTYPE html>
 <html>
 <head>
@@ -28,6 +36,14 @@ p {
     },
     {
       title: 'Classes and IDs',
+      guide: `<h3>Classes and IDs</h3>
+<p>To style only some elements, give them a name in the HTML. A <b>class</b> can be used on many elements and is selected with a dot (<code>.note</code>). An <b>ID</b> is used once and is selected with a hash (<code>#special</code>).</p>
+<h4>Try it</h4>
+<ol>
+<li>In the HTML pane, add <code>class="note"</code> to the last paragraph. It joins the other notes.</li>
+<li>Change the <code>border-left</code> colour from <code>orange</code> to <code>purple</code>.</li>
+<li>Add <code>font-style: italic;</code> to <code>#special</code>.</li>
+</ol>`,
       html: `<!DOCTYPE html>
 <html>
 <head>
@@ -59,6 +75,14 @@ p {
   'Colors': [
     {
       title: 'Named colors and hex codes',
+      guide: `<h3>Colors</h3>
+<p>CSS can describe a colour by name (<code>tomato</code>), by a hex code (<code>#2e8b57</code>: red, green and blue as two hex digits each) or with <code>rgb(red, green, blue)</code>, where each value goes from 0 to 255.</p>
+<h4>Try it</h4>
+<ol>
+<li>Change <code>tomato</code> to <code>gold</code>, then to <code>#ff69b4</code>.</li>
+<li>In <code>rgb(70, 130, 180)</code>, set the last number to <code>0</code>. What colour do you get?</li>
+<li>Add a <code>color:</code> declaration to <code>.a</code> to change its text colour.</li>
+</ol>`,
       html: `<!DOCTYPE html>
 <html>
 <head>
@@ -94,6 +118,14 @@ p {
     },
     {
       title: 'Transparency and gradients',
+      guide: `<h3>Transparency and gradients</h3>
+<p><code>linear-gradient()</code> blends two or more colours. <code>rgba()</code> adds a fourth value between 0 (invisible) and 1 (solid) to make a colour see-through, so the grey page shows through the blue box.</p>
+<h4>Try it</h4>
+<ol>
+<li>Change <code>to right</code> to <code>to bottom</code> to turn the gradient.</li>
+<li>Add a third colour: <code>linear-gradient(to right, purple, orange, yellow)</code>.</li>
+<li>Change <code>0.4</code> to <code>0.8</code>, then to <code>0.1</code>.</li>
+</ol>`,
       html: `<!DOCTYPE html>
 <html>
 <head>
@@ -132,6 +164,14 @@ div {
   'Text': [
     {
       title: 'Fonts and sizes',
+      guide: `<h3>Fonts and sizes</h3>
+<p><code>font-family</code> lists fonts in order of preference. The last one (<code>serif</code>, <code>sans-serif</code>, <code>monospace</code>) is a fallback in case the others are missing. <code>font-size</code> sets the size and <code>font-weight</code> the thickness.</p>
+<h4>Try it</h4>
+<ol>
+<li>Change the heading font to <code>"Courier New", monospace</code>.</li>
+<li>Change <code>font-weight: bold</code> to <code>normal</code>.</li>
+<li>Make the heading <code>60px</code> tall.</li>
+</ol>`,
       html: `<!DOCTYPE html>
 <html>
 <head>
@@ -165,6 +205,14 @@ code {
     },
     {
       title: 'Alignment and decoration',
+      guide: `<h3>Alignment and decoration</h3>
+<p>Text properties control how text is laid out: <code>text-align</code> moves it left, right or to the centre, <code>text-transform</code> changes its case, <code>letter-spacing</code> and <code>line-height</code> add space, and <code>text-decoration</code> adds or removes lines such as underlines.</p>
+<h4>Try it</h4>
+<ol>
+<li>Change <code>text-align: center</code> to <code>right</code>.</li>
+<li>Set <code>line-height</code> to <code>1</code>, then to <code>3</code>.</li>
+<li>Change the link to <code>text-decoration: underline;</code> and hover over it.</li>
+</ol>`,
       html: `<!DOCTYPE html>
 <html>
 <head>
@@ -200,6 +248,15 @@ a {
   'Box model': [
     {
       title: 'Margin, border and padding',
+      guide: `<h3>The box model</h3>
+<p>Every element is a box. From the inside out: the <b>content</b>, then <b>padding</b> (space inside the border), the <b>border</b>, and the <b>margin</b> (space outside the border).</p>
+<h4>Try it</h4>
+<ol>
+<li>Change <code>padding: 20px</code> to <code>40px</code>. The content moves away from the border.</li>
+<li>Change <code>margin: 30px</code> to <code>0</code>. The boxes move to the edge.</li>
+<li>Change <code>border-radius</code> to <code>50px</code>.</li>
+<li>Set <code>border: 5px dashed navy</code>.</li>
+</ol>`,
       html: `<!DOCTYPE html>
 <html>
 <head>
@@ -231,6 +288,14 @@ a {
   'Layout': [
     {
       title: 'Flexbox row',
+      guide: `<h3>Flexbox</h3>
+<p><code>display: flex</code> turns an element into a flex container and lays its children out in a row. <code>justify-content</code> spaces them along the row and <code>align-items</code> lines them up across it.</p>
+<h4>Try it</h4>
+<ol>
+<li>Change <code>space-between</code> to <code>center</code>, then <code>flex-end</code>.</li>
+<li>Add <code>flex-direction: column;</code> to <code>.row</code> to stack the items.</li>
+<li>In the HTML pane, copy one <code>&lt;div class="item"&gt;</code> line to add a fourth item.</li>
+</ol>`,
       html: `<!DOCTYPE html>
 <html>
 <head>
@@ -266,6 +331,14 @@ a {
     },
     {
       title: 'Grid',
+      guide: `<h3>Grid</h3>
+<p><code>display: grid</code> lays children out in rows and columns. <code>repeat(3, 1fr)</code> means "three columns of equal width", where <code>fr</code> is a share of the available space.</p>
+<h4>Try it</h4>
+<ol>
+<li>Change <code>repeat(3, 1fr)</code> to <code>repeat(2, 1fr)</code>. The six items now make three rows.</li>
+<li>Try <code>grid-template-columns: 2fr 1fr 1fr;</code> for a wide first column.</li>
+<li>Change <code>gap</code> to <code>30px</code>.</li>
+</ol>`,
       html: `<!DOCTYPE html>
 <html>
 <head>
