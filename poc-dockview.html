@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POC: Dockview drag/reorder/persist</title>
+
+<!-- CodeMirror (same versions as index.html) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+
+<!-- Dockview (vanilla UMD; injects its own CSS). -->
+<script src="https://cdn.jsdelivr.net/npm/dockview-core@8.10.0/dist/dockview-core.min.js"></script>
+
+<style>
+  html,body{margin:0;height:100%}
+  body{font:14px system-ui,sans-serif;display:flex;flex-direction:column;background:#161b22;color:#e6edf3}
+  header{flex:none;padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #30363d}
+  header b{margin-right:6px}
+  button{font:inherit;padding:4px 10px;border:1px solid #30363d;border-radius:6px;background:#21262d;color:#e6edf3;cursor:pointer}
+  #dock{flex:1;min-height:0}
+  .panel{height:100%;display:flex;flex-direction:column;min-height:0}
+  .panel .cm{flex:1;min-height:0}
+  .CodeMirror{height:100%;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+  iframe{flex:1;border:0;background:#fff;width:100%}
+  /* Overlay iframe: lives at body level, never reparented, positioned over its placeholder. */
+  #overlayFrame{position:fixed;border:0;background:#fff;z-index:5;display:none}
+  .frameSlot{flex:1;min-height:0}
+  #log{flex:none;height:120px;overflow:auto;margin:0;padding:6px 10px;border-top:1px solid #30363d;font:12px ui-monospace,monospace;background:#0d1117;white-space:pre-wrap}
+  .dockview-theme-dark{height:100%}
+  /* Custom title-only tab: no close button exists at all. */
+  .lockedTab{display:flex;align-items:center;height:100%;padding:0 10px;font:13px system-ui,sans-serif;cursor:pointer;user-select:none}
+</style>
+</head>
+<body>
+<header>
+  <b>Dockview POC</b>
+  <span>Drag panel tabs to reorder / split. Resize by dragging borders.</span>
+  <span style="flex:1"></span>
+  <button id="reset">Reset</button>
+</header>
+
+<div id="dock" class="dockview-theme-dark"></div>
+<pre id="log"></pre>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const DV = window['dockview-core'];
+const LS_KEY = 'poc-dockview-layout';
+
+let iframeLoads = 0;
+function log(msg){ const el=$('log'); el.textContent += msg+'\n'; el.scrollTop = el.scrollHeight; }
+log('Dockview version check: ' + (DV ? 'loaded' : 'FAILED TO LOAD'));
+
+// --- Shared, persistent DOM for each panel, created ONCE. Dockview may move these
+//     nodes around; the test is whether moving them destroys/reloads their contents. ---
+const nodes = {};
+
+function makeEditorNode(id, mode, value){
+  const wrap = document.createElement('div'); wrap.className='panel';
+  const host = document.createElement('div'); host.className='cm'; wrap.appendChild(host);
+  wrap._init = () => {
+    const cm = CodeMirror(host, { value, mode, lineNumbers:true, theme:'default' });
+    wrap._cm = cm;
+    cm.on('change', () => { if(id!=='css'&&id!=='html')return; updatePreview(); });
+  };
+  nodes[id] = wrap;
+  return wrap;
+}
+
+// The overlay iframe is created ONCE at body level and never moved in the DOM.
+const overlayFrame = document.createElement('iframe');
+overlayFrame.id = 'overlayFrame';
+overlayFrame.sandbox = 'allow-scripts';
+overlayFrame.addEventListener('load', () => { iframeLoads++; log('iframe load event #'+iframeLoads+' (watch: should NOT fire on drag/reorder)'); });
+document.body.appendChild(overlayFrame);
+
+// Reposition the overlay iframe to cover its placeholder slot. Called on every layout change.
+function positionOverlay(){
+  const slot = nodes.result && nodes.result._slot;
+  if(!slot || !slot.isConnected){ overlayFrame.style.display='none'; return; }
+  const r = slot.getBoundingClientRect();
+  if(r.width < 2 || r.height < 2){ overlayFrame.style.display='none'; return; }
+  overlayFrame.style.display='block';
+  overlayFrame.style.left = r.left+'px';
+  overlayFrame.style.top = r.top+'px';
+  overlayFrame.style.width = r.width+'px';
+  overlayFrame.style.height = r.height+'px';
+}
+
+function makePreviewNode(){
+  const wrap = document.createElement('div'); wrap.className='panel';
+  // Placeholder only; the real iframe hovers over this slot.
+  const slot = document.createElement('div'); slot.className='frameSlot';
+  wrap.appendChild(slot);
+  wrap._slot = slot;
+  wrap._iframe = overlayFrame;
+  nodes['result'] = wrap;
+  return wrap;
+}
+
+function makeGuideNode(){
+  const wrap = document.createElement('div'); wrap.className='panel';
+  wrap.style.padding='10px'; wrap.style.overflow='auto';
+  wrap.innerHTML = '<h3>Guide</h3><p>This is a plain-HTML pane. Reordering it should not lose scroll or content.</p><p id="counter">Live counter: 0</p>';
+  nodes['guide'] = wrap;
+  // a ticking counter proves the node keeps running across moves (not recreated)
+  let n=0; setInterval(()=>{ const c=wrap.querySelector('#counter'); if(c) c.textContent='Live counter: '+(++n); },1000);
+  return wrap;
+}
+
+function updatePreview(){
+  const html = nodes.html && nodes.html._cm ? nodes.html._cm.getValue() : '';
+  const css  = nodes.css  && nodes.css._cm  ? nodes.css._cm.getValue()  : '';
+  const doc = html.replace(/<link[^>]*rel=["']?stylesheet["']?[^>]*>/i, '<style>'+css+'</style>');
+  if (nodes.result && nodes.result._iframe) nodes.result._iframe.srcdoc = doc;
+}
+
+// --- Panel component: hand Dockview the persistent node, refresh widgets on resize ---
+class PanelComponent {
+  constructor(){ this.element = document.createElement('div'); this.element.style.height='100%'; }
+  init(params){
+    this._id = params.params.nodeId;
+    const node = nodes[this._id];
+    this.element.appendChild(node);
+    if (node._init && !node._cm) node._init();   // build CodeMirror once, after it's in the DOM
+    // refresh CodeMirror and reposition the overlay iframe whenever this panel's size changes
+    this._ro = new ResizeObserver(() => { if (node._cm) node._cm.refresh(); positionOverlay(); });
+    this._ro.observe(this.element);
+  }
+  dispose(){ if(this._ro) this._ro.disconnect(); }
+}
+
+// Custom tab: renders the title only, with NO close button. This removes the close
+// affordance at the source rather than hiding it with CSS.
+class LockedTab {
+  constructor(){ this.element = document.createElement('div'); this.element.className = 'lockedTab'; }
+  init(params){
+    this.element.textContent = params.title || '';
+    // keep in sync if the title ever changes
+    this._sub = params.api.onDidTitleChange(e => { this.element.textContent = e.title || ''; });
+    // middle-click on a tab would close the panel in the default engine; swallow it
+    this.element.addEventListener('mousedown', e => { if(e.button === 1) e.preventDefault(); });
+    this.element.addEventListener('auxclick', e => { if(e.button === 1){ e.preventDefault(); e.stopPropagation(); } });
+  }
+  dispose(){ if(this._sub) this._sub.dispose(); }
+}
+
+const api = DV.createDockview($('dock'), {
+  createComponent: () => new PanelComponent(),
+  createTabComponent: () => new LockedTab(),
+  disableFloatingGroups: true,   // kids can't tear a pane into a floating window
+});
+
+// Debounced auto-save of the current layout.
+let saveTimer, booted = false;
+function saveLayout(){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(api.toJSON())); }
+  catch(e){ log('Auto-save failed: '+e.message); }
+}
+function scheduleSave(){
+  if(!booted) return;                 // don't save while building/restoring
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveLayout, 400);
+}
+
+// react to any layout change: refresh editors, reposition overlay, auto-save
+api.onDidLayoutChange(() => {
+  Object.values(nodes).forEach(n => { if(n._cm) n._cm.refresh(); });
+  positionOverlay();
+  scheduleSave();
+});
+// The overlay is in viewport coordinates, so it must follow scrolling and window resizing too.
+window.addEventListener('resize', positionOverlay);
+window.addEventListener('scroll', positionOverlay, true);
+// During a drag the layout shifts continuously; keep the overlay glued to its slot each frame.
+(function raf(){ positionOverlay(); requestAnimationFrame(raf); })();
+
+// build the nodes up front
+makeEditorNode('html','htmlmixed','<!DOCTYPE html>\n<html>\n<head>\n  <link rel="stylesheet" href="styles.css">\n</head>\n<body>\n  <h1>Hello</h1>\n  <p>Drag the panels around.</p>\n</body>\n</html>');
+makeEditorNode('css','css','h1 { color: darkblue; }\np  { color: gray; font-size: 20px; }');
+makeGuideNode();
+makePreviewNode();
+
+function defaultLayout(){
+  api.clear();
+  api.addPanel({ id:'html', component:'c', tabComponent:'t', title:'HTML', params:{nodeId:'html'} });
+  api.addPanel({ id:'css',  component:'c', tabComponent:'t', title:'CSS',  params:{nodeId:'css'},  position:{ referencePanel:'html', direction:'right' } });
+  api.addPanel({ id:'guide',component:'c', tabComponent:'t', title:'Guide',params:{nodeId:'guide'},position:{ referencePanel:'css', direction:'right' } });
+  api.addPanel({ id:'result', component:'c', tabComponent:'t', title:'Result', params:{nodeId:'result'}, position:{ referencePanel:'guide', direction:'below' } });
+  updatePreview();
+}
+
+// Try to restore a saved layout; fall back to the default if it's missing or invalid.
+function boot(){
+  const raw = localStorage.getItem(LS_KEY);
+  if(raw){
+    try {
+      api.fromJSON(JSON.parse(raw));
+      setTimeout(() => { Object.values(nodes).forEach(n=>{if(n._cm)n._cm.refresh();}); updatePreview(); positionOverlay(); }, 50);
+      log('Restored saved layout.');
+      booted = true;
+      return;
+    } catch(e){ log('Saved layout invalid, using default: '+e.message); }
+  }
+  defaultLayout();
+  log('Built default layout.');
+  booted = true;
+}
+
+boot();
+
+// Reset: rebuild the default layout. Auto-save will then overwrite the stored copy.
+$('reset').onclick = () => { defaultLayout(); saveLayout(); log('Reset to default layout.'); };
+</script>
+</body>
+</html>
