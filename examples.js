@@ -7,7 +7,7 @@ window.CSSI_EXAMPLES = {
 <head>
     <meta charset="utf-8">
     <title>Element selectors</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <h1>Hello, CSS!</h1>
@@ -33,7 +33,7 @@ p {
 <head>
     <meta charset="utf-8">
     <title>Classes and IDs</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <p class="note">A note, selected by class.</p>
@@ -64,7 +64,7 @@ p {
 <head>
     <meta charset="utf-8">
     <title>Colors</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <p class="a">Named color: tomato</p>
@@ -99,7 +99,7 @@ p {
 <head>
     <meta charset="utf-8">
     <title>Gradients</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <div class="gradient">Gradient</div>
@@ -137,7 +137,7 @@ div {
 <head>
     <meta charset="utf-8">
     <title>Fonts</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <h1>A serif heading</h1>
@@ -170,7 +170,7 @@ code {
 <head>
     <meta charset="utf-8">
     <title>Text styling</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <h2>Centered title</h2>
@@ -205,7 +205,7 @@ a {
 <head>
     <meta charset="utf-8">
     <title>Box model</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <div class="box">Content</div>
@@ -236,7 +236,7 @@ a {
 <head>
     <meta charset="utf-8">
     <title>Flexbox</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <div class="row">
@@ -271,7 +271,7 @@ a {
 <head>
     <meta charset="utf-8">
     <title>Grid</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <div class="grid">

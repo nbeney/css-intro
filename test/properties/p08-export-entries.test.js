@@ -18,7 +18,7 @@ function quote(value, style) {
 // hrefs: local paths (with directories, queries, odd characters, index.html, empty) and external URLs.
 const href = fc.oneof(
   fc.constantFrom(
-    'style.css',
+    'styles.css',
     'css/main.css',
     'a/b/index.html?x=1',
     'weird name!.css',
@@ -65,15 +65,18 @@ test('Feature: css-intro, Property 8: Export archive entry set matches Active_Li
 
       // index.html is always first and holds the HTML verbatim (10.3).
       assert.ok(entries.length >= 1);
-      assert.deepStrictEqual(entries[0], { name: 'index.html', data: html });
+      assert.strictEqual(entries[0].name, 'index.html');
 
       if (link === null) {
         // No Active_Link: only index.html (10.5).
         assert.strictEqual(entries.length, 1);
+        assert.strictEqual(entries[0].data, html);
       } else {
-        // Active_Link: CSS file named after its href with the CSS verbatim (10.4, 10.6).
+        // Active_Link: CSS file named styles.css with the CSS verbatim (10.4, 10.6).
         assert.strictEqual(entries.length, 2);
-        assert.deepStrictEqual(entries[1], { name: cssFilename(link.href), data: css });
+        assert.deepStrictEqual(entries[1], { name: 'styles.css', data: css });
+        // The exported index.html links to styles.css.
+        assert.strictEqual(findActiveLink(entries[0].data).href, 'styles.css');
       }
     }),
     { numRuns: 200 },

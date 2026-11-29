@@ -71,8 +71,8 @@ test('unquoted, single-quoted and self-closing forms, any attribute order', () =
 });
 
 test('cssFilename strips directories and query, and falls back for index.html', () => {
-  assert.equal(cssFilename('a/b/index.html?x=1'), 'style.css');
-  assert.equal(cssFilename('INDEX.HTML'), 'style.css');
+  assert.equal(cssFilename('a/b/index.html?x=1'), 'styles.css');
+  assert.equal(cssFilename('INDEX.HTML'), 'styles.css');
   assert.equal(cssFilename('css/main.css?v=2#top'), 'main.css');
   assert.equal(cssFilename('a\\b\\c.css'), 'c.css');
 });
@@ -83,18 +83,18 @@ test('cssFilename sanitizes characters', () => {
   assert.equal(cssFilename('my-style_v1.2.css'), 'my-style_v1.2.css');
 });
 
-test('cssFilename falls back to style.css when empty', () => {
-  assert.equal(cssFilename(''), 'style.css');
-  assert.equal(cssFilename('dir/'), 'style.css');
-  assert.equal(cssFilename('?x=1'), 'style.css');
-  assert.equal(cssFilename('#frag'), 'style.css');
+test('cssFilename falls back to styles.css when empty', () => {
+  assert.equal(cssFilename(''), 'styles.css');
+  assert.equal(cssFilename('dir/'), 'styles.css');
+  assert.equal(cssFilename('?x=1'), 'styles.css');
+  assert.equal(cssFilename('#frag'), 'styles.css');
 });
 
-test('empty href is a local stylesheet link named style.css', () => {
+test('empty href is a local stylesheet link named styles.css', () => {
   const html = '<link rel="stylesheet" href="">';
   const link = findActiveLink(html);
   assert.ok(link);
   assert.equal(link.href, '');
-  assert.equal(cssFilename(link.href), 'style.css');
+  assert.equal(cssFilename(link.href), 'styles.css');
   assert.equal(injectCss(html, 'p{}'), '<style>p{}</style>');
 });

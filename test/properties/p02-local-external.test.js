@@ -28,7 +28,7 @@ const safeString = fc.string({ unit: safeChar, maxLength: 30 });
 const prefix = fc.mixedCase(
   fc.constantFrom(
     'http://', 'https://', '//', 'http:/', 'https:/', 'http:', 'https:', 'http//',
-    'httpss://', 'ftp://', 'file://', '/', './', '../', 'css/', 'style.css', ''
+    'httpss://', 'ftp://', 'file://', '/', './', '../', 'css/', 'styles.css', ''
   )
 );
 const whitespace = fc.string({ unit: fc.constantFrom(' ', '\t', '\n', '\r'), maxLength: 3 });

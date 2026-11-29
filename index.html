@@ -186,7 +186,7 @@ const DEFAULT_HTML=`<!DOCTYPE html>
 <html>
 <head>
     <title>My page</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <h1>Hello, CSS!</h1>
@@ -230,11 +230,11 @@ $('cp').addEventListener('click',async()=>{
 });
 $('cl').addEventListener('click',()=>$('dlg').close());
 /* Export: index.html plus the CSS file named after the Active_Link (if any), zipped with the
-   built-in store-method writer and downloaded as css-intro.zip. The object URL is revoked
+   built-in store-method writer and downloaded as website.zip. The object URL is revoked
    after a short delay so the download has started first. (Req 10.1–10.11) */
 function exportFile(){
   const blob=L.zipStore(L.buildExportEntries(htmlCm.getValue(),cssCm.getValue()));
-  const a=h('a',{href:URL.createObjectURL(blob),download:'css-intro.zip'});
+  const a=h('a',{href:URL.createObjectURL(blob),download:'website.zip'});
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 $('export').addEventListener('click',exportFile);

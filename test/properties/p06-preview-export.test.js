@@ -18,7 +18,7 @@ const filler = fc.string({ unit: anyChar.filter((c) => c !== '<'), maxLength: 20
 // Attribute value characters that are safe inside double quotes in a tag.
 const valueChar = anyChar.filter((c) => c !== '"' && c !== '>');
 const localHref = fc.oneof(
-  fc.constantFrom('style.css', 'css/main.css', 'a/b/index.html?x=1', 'weird name!.css', '', './x.css#f'),
+  fc.constantFrom('styles.css', 'css/main.css', 'a/b/index.html?x=1', 'weird name!.css', '', './x.css#f'),
   fc.string({ unit: valueChar, maxLength: 15 }).filter((s) => !/^\s*(?:https?:)?\/\//i.test(s))
 );
 const externalHref = fc
@@ -49,13 +49,13 @@ test('Feature: css-intro, Property 6: Preview and export share the same CSS cont
       const entries = buildExportEntries(h, c);
       const link = findActiveLink(h);
 
-      // index.html is always present and byte-identical to the HTML passed to injectCss.
+      // index.html is always present.
       assert.strictEqual(entries[0].name, 'index.html');
-      assert.strictEqual(entries[0].data, h);
 
       if (link === null) {
         // No Active_Link: export has only index.html and the preview ignores the CSS.
         assert.strictEqual(entries.length, 1);
+        assert.strictEqual(entries[0].data, h);
         assert.strictEqual(preview, h);
         return;
       }
@@ -63,7 +63,7 @@ test('Feature: css-intro, Property 6: Preview and export share the same CSS cont
       // Active_Link: exactly one CSS entry, named from the link href, holding the CSS verbatim.
       assert.strictEqual(entries.length, 2);
       const cssEntry = entries[1];
-      assert.strictEqual(cssEntry.name, cssFilename(link.href));
+      assert.strictEqual(cssEntry.name, 'styles.css');
       assert.strictEqual(cssEntry.data, c);
 
       // The preview's <style> sits exactly where the link was and holds the exported CSS content.
@@ -73,7 +73,9 @@ test('Feature: css-intro, Property 6: Preview and export share the same CSS cont
       // Simulate opening the exported files: replace the link in exported index.html with the
       // exported CSS file's content. The result must equal the preview.
       const exported = entries[0].data;
-      const opened = exported.slice(0, link.start) + styleBlock + exported.slice(link.end);
+      const exLink = findActiveLink(exported);
+      assert.strictEqual(exLink.href, 'styles.css');
+      const opened = exported.slice(0, exLink.start) + styleBlock + exported.slice(exLink.end);
       assert.strictEqual(opened, preview);
     }),
     { numRuns: 200 }

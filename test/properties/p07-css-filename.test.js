@@ -28,7 +28,7 @@ function expectedFilename(href) {
       base += /[A-Za-z0-9.\-_]/.test(c) ? c : '_';
     }
   }
-  return { sanitized: base, final: base === '' || base.toLowerCase() === 'index.html' ? 'style.css' : base };
+  return { sanitized: base, final: base === '' || base.toLowerCase() === 'index.html' ? 'styles.css' : base };
 }
 
 // Name-like fragments, including index.html in random case and unsafe characters.
@@ -37,7 +37,7 @@ const randomCase = (s) =>
     .map((flags) => s.split('').map((c, i) => (flags[i] ? c.toUpperCase() : c.toLowerCase())).join(''));
 
 const segment = fc.oneof(
-  fc.constantFrom('', 'style.css', 'a', 'css', '..', '.', 'weird name!.css', 'main-v2_final.css', 'é.css', '😀.css'),
+  fc.constantFrom('', 'styles.css', 'a', 'css', '..', '.', 'weird name!.css', 'main-v2_final.css', 'é.css', '😀.css'),
   randomCase('index.html'),
   fc.string({ maxLength: 8 }),
   fc.stringMatching(/^[A-Za-z0-9.\-_ !@$%&*()+=,;:~]{0,10}$/),
@@ -66,7 +66,7 @@ test('Feature: css-intro, Property 7: CSS filename sanitization', () => {
       assert.ok(!/[?#]/.test(out), `contains ? or #: ${JSON.stringify(out)}`);
       assert.ok(ALLOWED_RE.test(out), `disallowed characters: ${JSON.stringify(out)}`);
       if (sanitized === '' || sanitized.toLowerCase() === 'index.html') {
-        assert.strictEqual(out, 'style.css');
+        assert.strictEqual(out, 'styles.css');
       } else {
         assert.strictEqual(out, sanitized);
       }

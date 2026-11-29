@@ -40,7 +40,7 @@
     var base = String(href).split(/[?#]/)[0];
     base = base.split(/[\\/]/).pop() || '';
     base = base.replace(/[^A-Za-z0-9.\-_]/g, '_');
-    if (base === '' || base.toLowerCase() === 'index.html') base = 'style.css';
+    if (base === '' || base.toLowerCase() === 'index.html') base = 'styles.css';
     return base;
   }
 
@@ -50,11 +50,16 @@
     return html.slice(0, link.start) + '<style>' + css + '</style>' + html.slice(link.end);
   }
 
+  var EXPORT_CSS_NAME = 'styles.css';
+
+  // index.html always comes first. When there is an Active_Link, its href is rewritten to
+  // styles.css and the CSS is exported under that name.
   function buildExportEntries(html, css) {
-    var entries = [{ name: 'index.html', data: html }];
     var link = findActiveLink(html);
-    if (link) entries.push({ name: cssFilename(link.href), data: css });
-    return entries;
+    if (!link) return [{ name: 'index.html', data: html }];
+    var newTag = link.tag.replace(HREF_RE, function () { return 'href="' + EXPORT_CSS_NAME + '"'; });
+    var out = html.slice(0, link.start) + newTag + html.slice(link.end);
+    return [{ name: 'index.html', data: out }, { name: EXPORT_CSS_NAME, data: css }];
   }
 
   // ---- ZIP writer (Store method only) ----
