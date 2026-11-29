@@ -64,6 +64,9 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1f
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .cm-s-default .cm-attribute{color:#7cb7ff}}
 :root[data-theme="dark"] .cm-s-default .cm-attribute{color:#7cb7ff}
 #preview{flex:1;border:0;background:#fff;width:100%}
+#rmeta{display:inline-flex;align-items:center;gap:5px;min-width:0;flex:1;text-transform:none;letter-spacing:0;color:var(--ink);font-weight:700}
+#rfav{width:16px;height:16px;object-fit:contain;flex:none}
+.rtitle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 @media(max-width:900px){main{display:flex;flex-direction:column}.pane{min-height:460px}}
 /* Share dialog: read-only #url plus Copy (#cp) and Close (#cl) buttons (wired by task 8.4). */
 dialog#dlg{border:1px solid var(--line);border-radius:10px;padding:16px;width:min(560px,92vw);background:var(--panel);color:var(--ink)}
@@ -93,7 +96,7 @@ dialog#dlg div{display:flex;gap:8px}
     <div class="ed" id="cssed"></div>
   </section>
   <section class="pane" id="resultpane">
-    <h2>RESULT <iconify-icon class="help" icon="lucide:help-circle" data-tip="A live preview of your page with your CSS applied. It updates as you edit."></iconify-icon></h2>
+    <h2>RESULT <iconify-icon class="help" icon="lucide:help-circle" data-tip="A live preview of your page with your CSS applied. It updates as you edit."></iconify-icon> <span id="rmeta" title=""><img id="rfav" alt="" hidden><span id="rtitle" class="rtitle"></span></span></h2>
     <iframe id="preview" sandbox="allow-scripts" title="Preview"></iframe>
   </section>
 </main>
@@ -151,7 +154,16 @@ const htmlCm=CodeMirror($('htmled'),{...base,mode:'htmlmixed',autoCloseTags:true
   gutters:['CodeMirror-linenumbers','CodeMirror-foldgutter']});           // (Req 4.2–4.4)
 const cssCm=CodeMirror($('cssed'),{...base,mode:'css',autoCloseBrackets:true}); // (Req 4.2, 4.3, 4.5)
 // Preview: the Active_Link is replaced by a <style> with the CSS, else the HTML is shown as is. (Req 5.1–5.4)
-const updatePreview=()=>{$('preview').srcdoc=L.injectCss(htmlCm.getValue(),cssCm.getValue());};
+// RESULT header shows the page <title> and favicon (read-only parse; never touches the preview).
+const updateTitle=()=>{
+  const d=new DOMParser().parseFromString(htmlCm.getValue(),'text/html');
+  const t=(d.querySelector('title')?.textContent||'').trim();
+  const icon=d.querySelector('link[rel~="icon" i]')?.getAttribute('href')||'';
+  const img=$('rfav'),box=$('rmeta');
+  if(icon){img.onerror=()=>{img.hidden=true;};img.hidden=false;img.src=icon;}else{img.hidden=true;img.removeAttribute('src');}
+  $('rtitle').textContent=t;box.title=t||'Untitled page';box.style.opacity=(t||icon)?'':'.6';
+};
+const updatePreview=()=>{$('preview').srcdoc=L.injectCss(htmlCm.getValue(),cssCm.getValue());updateTitle();};
 // Single change handler for both editors: refresh the preview and schedule an auto-save. (Req 5.1, 6.1)
 const onChange=()=>{updatePreview();saveDebounced();};
 htmlCm.on('change',onChange);
