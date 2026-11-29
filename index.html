@@ -44,12 +44,19 @@ header iconify-icon{font-size:16px}
 .mi:hover{background:var(--bg)}
 .mi iconify-icon{font-size:14px;color:var(--mut)}
 .mi:hover>.sub,.mi.open>.sub{display:block}
-/* Three equal columns above 900px, vertical stack at 900px or less. (Req 2.4, 2.5) */
-main{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:10px}
-.pane{background:var(--panel);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
-.pane>h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0;padding:8px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:flex-start;align-items:center;gap:8px}
+/* Dockview holds the panes; #dock fills the space the grid used to. (Req 2.4, 2.5) */
+main{flex:1;min-height:0;padding:10px}
+#dock{height:100%;--dv-tabs-and-actions-container-height:22px}
+/* Force the whole header row and tabs to the reduced height. */
+#dock .dv-tabs-and-actions-container,#dock .dv-tabs-container,#dock .dv-tab{height:22px !important;min-height:22px !important;line-height:22px}
+.pane{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;height:100%}
+/* Dockview: title-only locked tab, and the pane chrome inside each panel. */
+.dvx-tab{display:flex;align-items:center;height:100%;padding:0 10px;font:11px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;user-select:none}
+/* The pane header no longer takes a full stripe: it just floats the help icon in the corner. */
+.pane>h2{position:absolute;top:4px;right:6px;z-index:2;margin:0;padding:0;font-size:0}
 /* Help control + shared #tip popup (wired by task 8.3). */
-.help{vertical-align:-3px;cursor:pointer;color:var(--mut)}
+.help{font-size:15px;vertical-align:-3px;cursor:pointer;color:var(--mut);opacity:.7}
+.help:hover{opacity:1}
 #tip{display:none;position:fixed;z-index:20;max-width:280px;background:#1f2937;color:#fff;padding:8px 10px;border-radius:6px;font:400 12px/1.4 system-ui,sans-serif;text-transform:none;letter-spacing:0;box-shadow:0 3px 10px #0004}
 .ed{flex:1;min-height:0}
 .CodeMirror{height:100%;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);color:var(--ink)}
@@ -63,25 +70,23 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1f
 .CodeMirror-linenumber{color:var(--mut)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .cm-s-default .cm-attribute{color:#7cb7ff}}
 :root[data-theme="dark"] .cm-s-default .cm-attribute{color:#7cb7ff}
-#preview{flex:1;border:0;background:#fff;width:100%}
-#rmeta{display:inline-flex;align-items:center;gap:5px;min-width:0;flex:1;text-transform:none;letter-spacing:0;color:var(--ink);font-weight:700}
-#rfav{width:16px;height:16px;object-fit:contain;flex:none}
-.rtitle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
-/* Guide pane: tutorial text of the loaded example, stacked above RESULT. */
-#rightcol{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
-#rightcol #resultpane{flex:1 1 0}
-.pane[hidden]{display:none}
-#guidepane{flex:0 1 auto;max-height:50%}
-#guidepane>h2{justify-content:space-between}
-#guide{overflow:auto;padding:4px 14px 10px;font-size:14px;line-height:1.5}
+/* Preview is an overlay iframe kept positioned over the Result pane's slot, so Dockview
+   never reparents it (which would reload it). */
+#preview{position:fixed;border:0;background:#fff;z-index:5;display:none}
+.frameSlot{flex:1;min-height:0}
+/* Guide pane: always present now (a permanent Dockview panel), showing the loaded example's
+   tutorial text or a placeholder. */
+#guide{flex:1;overflow:auto;padding:4px 14px 10px;font-size:14px;line-height:1.5}
 #guide h3{margin:8px 0 4px;font-size:16px}
 #guide h4{margin:10px 0 2px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
 #guide p{margin:4px 0}
 #guide ol{margin:4px 0;padding-left:22px}
 #guide li{margin:3px 0}
 #guide code{font:12px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 4px}
-#guidex{font:inherit;display:inline-flex;align-items:center;border:0;background:none;color:var(--mut);cursor:pointer;padding:0}
-@media(max-width:900px){main{display:flex;flex-direction:column}.pane{min-height:460px}#guidepane{min-height:0;max-height:none}}
+/* Mobile fallback: stacked column (handled by layout.js when the screen is narrow at load). */
+.dvx-stacked{display:flex;flex-direction:column;overflow:auto}
+.dvx-stacked .pane{min-height:420px;margin:4px 0}
+.dvx-stacked #preview{position:static;display:block;min-height:420px;margin:4px 0;width:100%}
 /* Share dialog: read-only #url plus Copy (#cp) and Close (#cl) buttons (wired by task 8.4). */
 dialog#dlg{border:1px solid var(--line);border-radius:10px;padding:16px;width:min(560px,92vw);background:var(--panel);color:var(--ink)}
 dialog#dlg::backdrop{background:#0006}
@@ -100,27 +105,30 @@ dialog#dlg div{display:flex;gap:8px}
   <button id="export" title="Download your HTML and CSS as a .zip file"><iconify-icon icon="lucide:download"></iconify-icon> Export</button>
   <button id="import" title="Load an .html file, a .css file or a .zip file"><iconify-icon icon="lucide:upload"></iconify-icon> Import</button>
   <span style="flex:1"></span>
+  <button id="layoutreset" title="Reset the panel layout"><iconify-icon icon="lucide:layout-grid"></iconify-icon> Reset layout</button>
 </header>
-<main>
+<main><div id="dock"></div></main>
+
+<!-- Pane nodes live here detached; layout.js mounts each into its Dockview panel. The preview
+     iframe is an overlay kept positioned over the Result pane (never reparented). -->
+<div id="panes" hidden>
   <section class="pane" id="htmlpane">
-    <h2>HTML <iconify-icon class="help" icon="lucide:help-circle" data-tip="This is your page's HTML code. Type here and the result updates as you go. Ctrl-/ comments a line; Tab and Shift-Tab indent."></iconify-icon></h2>
+    <h2><iconify-icon class="help" icon="lucide:help-circle" data-tip="This is your page's HTML code. Type here and the result updates as you go. Ctrl-/ comments a line; Tab and Shift-Tab indent."></iconify-icon></h2>
     <div class="ed" id="htmled"></div>
   </section>
   <section class="pane" id="csspane">
-    <h2>CSS <iconify-icon class="help" icon="lucide:help-circle" data-tip="This is your page's CSS. It is only applied when the HTML contains a &lt;link rel=&quot;stylesheet&quot; href=&quot;…&quot;&gt; element. The file name in href is the name of the CSS file you get when you export."></iconify-icon></h2>
+    <h2><iconify-icon class="help" icon="lucide:help-circle" data-tip="This is your page's CSS. It is only applied when the HTML contains a &lt;link rel=&quot;stylesheet&quot; href=&quot;…&quot;&gt; element. The file name in href is the name of the CSS file you get when you export."></iconify-icon></h2>
     <div class="ed" id="cssed"></div>
   </section>
-  <div id="rightcol">
-  <section class="pane" id="guidepane" hidden>
-    <h2>GUIDE <button id="guidex" title="Hide the guide" aria-label="Hide the guide"><iconify-icon icon="lucide:x"></iconify-icon></button></h2>
+  <section class="pane" id="guidepane">
     <div id="guide"></div>
   </section>
   <section class="pane" id="resultpane">
-    <h2>RESULT <iconify-icon class="help" icon="lucide:help-circle" data-tip="A live preview of your page with your CSS applied. It updates as you edit."></iconify-icon> <span id="rmeta" title=""><img id="rfav" alt="" hidden><span id="rtitle" class="rtitle"></span></span></h2>
-    <iframe id="preview" sandbox="allow-scripts" title="Preview"></iframe>
+    <h2><iconify-icon class="help" icon="lucide:help-circle" data-tip="A live preview of your page with your CSS applied. It updates as you edit."></iconify-icon></h2>
+    <div class="frameSlot" id="resultslot"></div>
   </section>
-  </div>
-</main>
+</div>
+<iframe id="preview" sandbox="allow-scripts" title="Preview"></iframe>
 <footer>© Nicolas Beney. Licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0 ↗</a></footer>
 <!-- Shared help tooltip: a single popup positioned under the clicked .help icon. -->
 <div id="tip"></div>
@@ -144,6 +152,9 @@ dialog#dlg div{display:flex;gap:8px}
 <script src="lib.js"></script>
 <!-- Examples data: defines window.CSSI_EXAMPLES. -->
 <script src="examples.js"></script>
+<!-- Dockview (vanilla UMD; injects its own CSS) + the shared layout helper. -->
+<script src="https://cdn.jsdelivr.net/npm/dockview-core@8.10.0/dist/dockview-core.min.js"></script>
+<script src="layout.js"></script>
 <script>
 'use strict';
 const L = window.CSSI_LIB;
@@ -175,16 +186,7 @@ const htmlCm=CodeMirror($('htmled'),{...base,mode:'htmlmixed',autoCloseTags:true
   gutters:['CodeMirror-linenumbers','CodeMirror-foldgutter']});           // (Req 4.2–4.4)
 const cssCm=CodeMirror($('cssed'),{...base,mode:'css',autoCloseBrackets:true}); // (Req 4.2, 4.3, 4.5)
 // Preview: the Active_Link is replaced by a <style> with the CSS, else the HTML is shown as is. (Req 5.1–5.4)
-// RESULT header shows the page <title> and favicon (read-only parse; never touches the preview).
-const updateTitle=()=>{
-  const d=new DOMParser().parseFromString(htmlCm.getValue(),'text/html');
-  const t=(d.querySelector('title')?.textContent||'').trim();
-  const icon=d.querySelector('link[rel~="icon" i]')?.getAttribute('href')||'';
-  const img=$('rfav'),box=$('rmeta');
-  if(icon){img.onerror=()=>{img.hidden=true;};img.hidden=false;img.src=icon;}else{img.hidden=true;img.removeAttribute('src');}
-  $('rtitle').textContent=t;box.title=t||'Untitled page';box.style.opacity=(t||icon)?'':'.6';
-};
-const updatePreview=()=>{$('preview').srcdoc=L.injectCss(htmlCm.getValue(),cssCm.getValue());updateTitle();};
+const updatePreview=()=>{$('preview').srcdoc=L.injectCss(htmlCm.getValue(),cssCm.getValue());};
 // Single change handler for both editors: refresh the preview and schedule an auto-save. (Req 5.1, 6.1)
 const onChange=()=>{updatePreview();saveDebounced();};
 htmlCm.on('change',onChange);
@@ -330,9 +332,10 @@ $('import').addEventListener('click',()=>importFile(async r=>{
    The controller owns the flattened list and the current index, which only loadExample
    changes, so edits keep the navigation position. A missing or empty catalog gives an empty
    list, an inert button and inert Alt-Left/Alt-Right. (Req 7.1, 7.4, 7.7, 7.8, 8.1–8.3, 8.8, 8.9) */
-// Guide pane: shows the loaded example's tutorial text (trusted HTML from examples.js).
-const setGuide=g=>{$('guide').innerHTML=g||'';$('guidepane').hidden=!g;if(g)$('guide').scrollTop=0;};
-$('guidex').addEventListener('click',()=>{$('guidepane').hidden=true;});
+// Guide pane is permanent now: show the example's tutorial text, else a placeholder.
+const GUIDE_PLACEHOLDER='<p style="opacity:.7">Pick an example from the menu to see step-by-step instructions here.</p>';
+const setGuide=g=>{$('guide').innerHTML=g||GUIDE_PLACEHOLDER;$('guide').scrollTop=0;};
+setGuide('');
 const exCtrl=L.createExamplesController({catalog:window.CSSI_EXAMPLES,setHtml:v=>htmlCm.setValue(v),setCss:v=>cssCm.setValue(v),setGuide:setGuide,onUpdate:updatePreview});
 const exm=$('exm');
 const closeEx=()=>{$('ex').classList.remove('open');exm.querySelectorAll('.mi.open').forEach(m=>m.classList.remove('open'));};
@@ -379,6 +382,34 @@ document.addEventListener('keydown',e=>{
   updatePreview();
   booted=true;
 })();
+
+/* ---------- Dockview pane layout (draggable, reorderable, resizable; auto-saved) ---------- */
+/* The pane <section>s built above are mounted into Dockview panels. The preview iframe is an
+   overlay kept positioned over the Result pane's slot, so it is never reparented (which would
+   reload it). CodeMirror is refreshed whenever its panel resizes. Layout persists in
+   localStorage; Reset layout rebuilds the default arrangement. */
+// Match the dock theme to the app's light/dark mode.
+const darkMode=matchMedia('(prefers-color-scheme:dark)').matches;
+const forced=document.documentElement.getAttribute('data-theme');
+$('dock').className='dockview-theme-'+((forced==='dark'||(forced!=='light'&&darkMode))?'dark':'light');
+const LX=createLayout({
+  container:$('dock'),
+  storageKey:'cssintro-layout',
+  panels:[
+    {id:'html',  title:'HTML',   node:$('htmlpane'),   onResize:()=>htmlCm.refresh()},
+    {id:'css',   title:'CSS',    node:$('csspane'),    onResize:()=>cssCm.refresh()},
+    {id:'guide', title:'Guide',  node:$('guidepane')},
+    {id:'result',title:'Result', node:$('resultpane'), overlay:{el:$('preview'),slot:$('resultslot')}},
+  ],
+  layout:(api,add)=>{
+    add('guide');
+    add('html',  {referencePanel:'guide',direction:'right'});
+    add('css',   {referencePanel:'html', direction:'right'});
+    add('result',{referencePanel:'css',  direction:'right'});
+  },
+  onReady:updatePreview,
+});
+$('layoutreset').addEventListener('click',()=>LX.reset());
 </script>
 </body>
 </html>
