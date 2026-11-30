@@ -335,7 +335,10 @@ $('import').addEventListener('click',()=>importFile(async r=>{
    list, an inert button and inert Alt-Left/Alt-Right. (Req 7.1, 7.4, 7.7, 7.8, 8.1–8.3, 8.8, 8.9) */
 // Guide pane is permanent now: show the example's tutorial text, else a placeholder.
 const GUIDE_PLACEHOLDER='<p style="opacity:.7">Pick an example from the menu to see step-by-step instructions here.</p>';
-const setGuide=g=>{$('guide').innerHTML=g||GUIDE_PLACEHOLDER;$('guide').scrollTop=0;};
+// Keep a reference: when the Guide pane is a hidden Dockview tab its DOM is detached, so a
+// getElementById lookup at call time would return null.
+const guideEl=$('guide');
+const setGuide=g=>{guideEl.innerHTML=g||GUIDE_PLACEHOLDER;guideEl.scrollTop=0;};
 setGuide('');
 const exCtrl=L.createExamplesController({catalog:window.CSSI_EXAMPLES,setHtml:v=>htmlCm.setValue(v),setCss:v=>cssCm.setValue(v),setGuide:setGuide,onUpdate:updatePreview,onLoad:()=>updateExNav()});
 // Example navigation buttons (first / previous / next / last), enabled according to position.
