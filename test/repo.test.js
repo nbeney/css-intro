@@ -20,11 +20,17 @@ const CM_RE = /cdnjs\.cloudflare\.com\/ajax\/libs\/codemirror\/([\d.]+)\//;
 const EMMET_RE = /cdn\.jsdelivr\.net\/npm\/@emmetio\/codemirror-plugin@([\d.]+)\//;
 const ICONIFY_RE = /cdn\.jsdelivr\.net\/npm\/iconify-icon@([\d.]+)\//;
 
-test('required files exist and CNAME does not', () => {
-  for (const f of ['index.html', 'examples.js', 'lib.js', 'LICENSE']) {
+test('required files exist, including CNAME', () => {
+  for (const f of ['index.html', 'examples.js', 'lib.js', 'LICENSE', 'CNAME']) {
     assert.ok(fs.existsSync(path.join(ROOT, f)), `${f} should exist`);
   }
-  assert.ok(!fs.existsSync(path.join(ROOT, 'CNAME')), 'CNAME should not exist');
+});
+
+test('CNAME is css.icantech.org and differs from html-intro', () => {
+  const cname = read(path.join(ROOT, 'CNAME')).trim();
+  assert.equal(cname, 'css.icantech.org');
+  const refCname = path.join(HTML_INTRO, 'CNAME');
+  if (fs.existsSync(refCname)) assert.notEqual(cname, read(refCname).trim());
 });
 
 test('LICENSE matches html-intro', { skip: !fs.existsSync(path.join(HTML_INTRO, 'LICENSE')) }, () => {
@@ -61,7 +67,7 @@ test('IndexedDB name is cssintro and differs from html-intro', () => {
 });
 
 test('branding: title, menubar span, palette icon, tagline', () => {
-  assert.ok(html.includes('<title>CSS INTRO</title>'));
+  assert.ok(html.includes('<title>CSS Intro</title>'));
   const menubar = (html.match(/<div id="menubar">[\s\S]*?<\/div>/) || [])[0];
   assert.ok(menubar, 'menubar should exist');
   assert.ok(menubar.includes('<span>CSS</span>'));

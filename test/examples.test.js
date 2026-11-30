@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { findActiveLink } = require('../lib.js');
+const { findActiveLink, buildExampleList } = require('../lib.js');
 
 function loadCatalog() {
   const src = fs.readFileSync(path.join(__dirname, '..', 'examples.js'), 'utf8');
@@ -14,46 +14,51 @@ function loadCatalog() {
   return sandbox.window.CSSI_EXAMPLES;
 }
 
-const GROUPS = ['Basics', 'Colors', 'Text', 'Box model', 'Layout'];
 const catalog = loadCatalog();
+const groups = Object.keys(catalog || {});
+const all = groups.flatMap(g => (catalog[g] || []).map((ex, i) => ({ g, i, ex })));
 
 test('examples.js defines window.CSSI_EXAMPLES as an object', () => {
   assert.equal(typeof catalog, 'object');
   assert.notEqual(catalog, null);
+  assert.ok(!Array.isArray(catalog));
 });
 
-test('catalog has exactly the five groups in order', () => {
-  assert.deepEqual(Object.keys(catalog), GROUPS);
-});
-
-test('each group has 1 to 3 examples and 8 to 10 in total', () => {
-  let total = 0;
-  for (const group of GROUPS) {
-    const list = catalog[group];
-    assert.ok(Array.isArray(list), `${group} is not an array`);
-    assert.ok(list.length >= 1 && list.length <= 3, `${group} has ${list.length} examples`);
-    total += list.length;
-  }
-  assert.ok(total >= 8 && total <= 10, `catalog has ${total} examples`);
-});
-
-test('every example has non-empty title, html and css strings', () => {
-  for (const group of GROUPS) {
-    catalog[group].forEach((ex, i) => {
-      for (const key of ['title', 'html', 'css']) {
-        assert.equal(typeof ex[key], 'string', `${group}[${i}].${key} is not a string`);
-        assert.ok(ex[key].trim().length > 0, `${group}[${i}].${key} is empty`);
-      }
-    });
+test('every group is a non-empty array with a non-empty name', () => {
+  assert.ok(groups.length > 0, 'catalog has no groups');
+  for (const g of groups) {
+    assert.ok(g.trim().length > 0, 'group name is empty');
+    assert.ok(Array.isArray(catalog[g]), `${g} is not an array`);
+    assert.ok(catalog[g].length > 0, `${g} is empty`);
   }
 });
 
-test('every example html contains a Local_Stylesheet_Link', () => {
-  for (const group of GROUPS) {
-    for (const ex of catalog[group]) {
-      const link = findActiveLink(ex.html);
-      assert.notEqual(link, null, `"${ex.title}" (${group}) has no local stylesheet link`);
-      assert.doesNotMatch(link.href, /^(https?:)?\/\//i);
+test('every example has a non-empty title, html and guide, and a css string', () => {
+  for (const { g, i, ex } of all) {
+    for (const key of ['title', 'html', 'guide']) {
+      assert.equal(typeof ex[key], 'string', `${g}[${i}].${key} is not a string`);
+      assert.ok(ex[key].trim().length > 0, `${g}[${i}].${key} is empty`);
     }
+    // css may be empty: the first lessons show pages without a stylesheet.
+    assert.equal(typeof ex.css, 'string', `${g}[${i}].css is not a string`);
   }
+});
+
+test('example titles are unique', () => {
+  const titles = all.map(({ ex }) => ex.title);
+  const dupes = titles.filter((t, i) => titles.indexOf(t) !== i);
+  assert.deepEqual(dupes, []);
+});
+
+test('every example with CSS has a Local_Stylesheet_Link so its CSS is applied', () => {
+  for (const { g, ex } of all) {
+    if (ex.css.trim() === '') continue;
+    const link = findActiveLink(ex.html);
+    assert.notEqual(link, null, `"${ex.title}" (${g}) has CSS but no local stylesheet link`);
+    assert.doesNotMatch(link.href, /^(https?:)?\/\//i);
+  }
+});
+
+test('the controller accepts every shipped example', () => {
+  assert.equal(buildExampleList(catalog).length, all.length);
 });
