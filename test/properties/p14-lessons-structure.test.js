@@ -1,15 +1,15 @@
-// Feature: css-intro, Property 14: Examples menu reflects the catalog structure
+// Feature: css-intro, Property 14: Lessons menu reflects the catalog structure
 // **Validates: Requirements 7.4**
 'use strict';
 
 const test = require('node:test');
 const assert = require('node:assert');
 const fc = require('fast-check');
-const { buildExampleList } = require('../../lib.js');
+const { buildLessonList } = require('../../lib.js');
 
 const text = fc.oneof(fc.string({ maxLength: 20 }), fc.string({ unit: 'grapheme', maxLength: 10 }));
 
-const example = fc.record({ title: text, html: text, css: text });
+const lesson = fc.record({ title: text, html: text, css: text });
 
 // Group names include integer-like strings ("1", "02") so that JavaScript's own key
 // ordering is exercised. The expected order is computed with Object.keys below.
@@ -19,7 +19,7 @@ const groupName = fc.oneof(
 );
 
 const catalogArb = fc
-  .uniqueArray(fc.tuple(groupName, fc.array(example, { minLength: 1, maxLength: 4 })), {
+  .uniqueArray(fc.tuple(groupName, fc.array(lesson, { minLength: 1, maxLength: 4 })), {
     selector: ([name]) => name,
     maxLength: 6,
   })
@@ -29,10 +29,10 @@ const catalogArb = fc
     return catalog;
   });
 
-test('Feature: css-intro, Property 14: Examples menu reflects the catalog structure', () => {
+test('Feature: css-intro, Property 14: Lessons menu reflects the catalog structure', () => {
   fc.assert(
     fc.property(catalogArb, (catalog) => {
-      const list = buildExampleList(catalog);
+      const list = buildLessonList(catalog);
 
       // Independent flatten in the object's own key order (groups, then items).
       const expected = [];

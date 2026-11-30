@@ -35,11 +35,11 @@ header button{font:inherit;padding:6px 12px;border:1px solid var(--line);border-
 #share,#export,#import,#exb,.exn{display:inline-flex;align-items:center;gap:6px}
 .exn{padding:6px 8px}.exn:disabled{opacity:.4;cursor:default}
 header iconify-icon{font-size:16px}
-/* Examples dropdown: #exm is hidden until #ex gets the .open class (task 8.5). */
+/* Lessons dropdown: #exm is hidden until #ex gets the .open class (task 8.5). */
 #ex{position:relative}
 #exm{display:none;position:fixed;z-index:30;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px #0003;min-width:190px;padding:4px;font-size:13px}
 #ex.open #exm{display:block}
-/* Hierarchical Examples menu rows (.mi group row with nested .sub list), as in html-intro. */
+/* Hierarchical Lessons menu rows (.mi group row with nested .sub list), as in html-intro. */
 .sub{display:none;position:absolute;left:100%;top:-5px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px #0003;min-width:190px;padding:4px;font-size:13px}
 .mi{position:relative;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:6px 10px;border-radius:5px;cursor:pointer;white-space:nowrap}
 .mi:hover{background:var(--bg)}
@@ -103,7 +103,7 @@ main{flex:1;min-height:0;padding:10px}
    never reparents it (which would reload it). */
 #preview{position:fixed;border:0;background:#fff;z-index:5;display:none}
 .frameSlot{flex:1;min-height:0}
-/* Guide pane: always present now (a permanent Dockview panel), showing the loaded example's
+/* Guide pane: always present now (a permanent Dockview panel), showing the loaded lesson's
    tutorial text or a placeholder. */
 #guide{flex:1;overflow:auto;padding:4px 14px 10px;font-size:14px;line-height:1.5}
 #guide h3{margin:8px 0 4px;font-size:16px}
@@ -129,7 +129,7 @@ dialog#dlg div{display:flex;gap:8px}
 <body>
 <div id="menubar"><span>CSS</span>INTRO <iconify-icon icon="lucide:palette"></iconify-icon><small>Make your web page look good</small></div>
 <header>
-  <button id="exFirst" class="exn" title="First example (Shift+Alt+,)"><iconify-icon icon="lucide:chevron-first"></iconify-icon></button><button id="exPrev" class="exn" title="Previous example (Alt+,)"><iconify-icon icon="lucide:chevron-left"></iconify-icon></button><div id="ex"><button id="exb" title="Load an example"><iconify-icon icon="lucide:chevron-down"></iconify-icon> Examples</button><div id="exm"></div></div><button id="exNext" class="exn" title="Next example (Alt+.)"><iconify-icon icon="lucide:chevron-right"></iconify-icon></button><button id="exLast" class="exn" title="Last example (Shift+Alt+.)"><iconify-icon icon="lucide:chevron-last"></iconify-icon></button>
+  <button id="exFirst" class="exn" title="First lesson (Shift+Alt+,)"><iconify-icon icon="lucide:chevron-first"></iconify-icon></button><button id="exPrev" class="exn" title="Previous lesson (Alt+,)"><iconify-icon icon="lucide:chevron-left"></iconify-icon></button><div id="ex"><button id="exb" title="Load a lesson"><iconify-icon icon="lucide:chevron-down"></iconify-icon> Lessons</button><div id="exm"></div></div><button id="exNext" class="exn" title="Next lesson (Alt+.)"><iconify-icon icon="lucide:chevron-right"></iconify-icon></button><button id="exLast" class="exn" title="Last lesson (Shift+Alt+.)"><iconify-icon icon="lucide:chevron-last"></iconify-icon></button>
   <button id="share" title="Get a shareable link"><iconify-icon icon="lucide:share-2"></iconify-icon> Share</button>
   <button id="export" title="Download your HTML and CSS as a .zip file"><iconify-icon icon="lucide:download"></iconify-icon> Export</button>
   <button id="import" title="Load an .html file, a .css file or a .zip file"><iconify-icon icon="lucide:upload"></iconify-icon> Import</button>
@@ -179,8 +179,8 @@ dialog#dlg div{display:flex;gap:8px}
 <script src="https://cdn.jsdelivr.net/npm/@emmetio/codemirror-plugin@1.2.4/dist/browser.js"></script>
 <!-- Pure logic shared with the Node tests: defines globalThis.CSSI_LIB. -->
 <script src="lib.js"></script>
-<!-- Examples data: defines window.CSSI_EXAMPLES. -->
-<script src="examples.js"></script>
+<!-- Lessons data: defines window.CSSI_LESSONS. -->
+<script src="lessons.js"></script>
 <!-- Dockview (vanilla UMD; injects its own CSS) + the shared layout helper. -->
 <script src="https://cdn.jsdelivr.net/npm/dockview-core@8.10.0/dist/dockview-core.min.js"></script>
 <script src="layout.js"></script>
@@ -354,41 +354,41 @@ $('import').addEventListener('click',()=>importFile(async r=>{
 }));
 
 
-/* ---------- Examples dropdown and Alt-Left/Alt-Right navigation (task 8.5) ---------- */
-/* As html-intro: one .mi row per group (name + chevron) whose nested .sub lists the example
+/* ---------- Lessons dropdown and Alt-Left/Alt-Right navigation (task 8.5) ---------- */
+/* As html-intro: one .mi row per group (name + chevron) whose nested .sub lists the lesson
    titles; the submenu opens on hover or on tap/click (.mi.open). #exb toggles #ex.open and
    positions the fixed #exm under the button; an outside click, Esc or a selection closes it.
-   The controller owns the flattened list and the current index, which only loadExample
+   The controller owns the flattened list and the current index, which only loadLesson
    changes, so edits keep the navigation position. A missing or empty catalog gives an empty
    list, an inert button and inert Alt-Left/Alt-Right. (Req 7.1, 7.4, 7.7, 7.8, 8.1–8.3, 8.8, 8.9) */
-// Guide pane is permanent now: show the example's tutorial text, else a placeholder.
-const GUIDE_PLACEHOLDER='<p style="opacity:.7">Pick an example from the menu to see step-by-step instructions here.</p>';
+// Guide pane is permanent now: show the lesson's tutorial text, else a placeholder.
+const GUIDE_PLACEHOLDER='<p style="opacity:.7">Pick a lesson from the menu to see step-by-step instructions here.</p>';
 // Keep a reference: when the Guide pane is a hidden Dockview tab its DOM is detached, so a
 // getElementById lookup at call time would return null.
 const guideEl=$('guide');
 const setGuide=g=>{guideEl.innerHTML=g||GUIDE_PLACEHOLDER;guideEl.scrollTop=0;};
 setGuide('');
-const exCtrl=L.createExamplesController({catalog:window.CSSI_EXAMPLES,setHtml:v=>htmlCm.setValue(v),setCss:v=>cssCm.setValue(v),setGuide:setGuide,onUpdate:updatePreview,onLoad:()=>updateExNav()});
-// Example navigation buttons (first / previous / next / last), enabled according to position.
+const exCtrl=L.createLessonsController({catalog:window.CSSI_LESSONS,setHtml:v=>htmlCm.setValue(v),setCss:v=>cssCm.setValue(v),setGuide:setGuide,onUpdate:updatePreview,onLoad:()=>updateExNav()});
+// Lesson navigation buttons (first / previous / next / last), enabled according to position.
 function updateExNav(){const n=exCtrl.list.length,i=exCtrl.getIndex();
   $('exFirst').disabled=$('exPrev').disabled=!n||i===0;
   $('exNext').disabled=$('exLast').disabled=!n||i===n-1;}
-$('exFirst').addEventListener('click',()=>exCtrl.loadExample(0));
+$('exFirst').addEventListener('click',()=>exCtrl.loadLesson(0));
 $('exPrev').addEventListener('click',()=>exCtrl.step(-1));
 $('exNext').addEventListener('click',()=>exCtrl.step(1));
-$('exLast').addEventListener('click',()=>exCtrl.loadExample(exCtrl.list.length-1));
+$('exLast').addEventListener('click',()=>exCtrl.loadLesson(exCtrl.list.length-1));
 updateExNav();
 const exm=$('exm');
 const closeEx=()=>{$('ex').classList.remove('open');exm.querySelectorAll('.mi.open').forEach(m=>m.classList.remove('open'));};
-const pickExample=x=>{exCtrl.loadExample(x);closeEx();htmlCm.focus();};
+const pickLesson=x=>{exCtrl.loadLesson(x);closeEx();htmlCm.focus();};
 if(exCtrl.list.length){
-  // Groups in catalog order, keeping only examples the controller accepted (malformed groups are skipped).
-  const cat=window.CSSI_EXAMPLES;
+  // Groups in catalog order, keeping only lessons the controller accepted (malformed groups are skipped).
+  const cat=window.CSSI_LESSONS;
   for(const g of Object.keys(cat)){
     const items=Array.isArray(cat[g])?cat[g].filter(x=>exCtrl.list.includes(x)):[];
     if(!items.length)continue;
     const mi=h('div',{className:'mi'},h('span',{},g),h('iconify-icon',{icon:'lucide:chevron-right'}));
-    mi.append(h('div',{className:'sub'},items.map(x=>h('div',{className:'mi',on:{click(e){e.stopPropagation();pickExample(x);}}},x.title))));
+    mi.append(h('div',{className:'sub'},items.map(x=>h('div',{className:'mi',on:{click(e){e.stopPropagation();pickLesson(x);}}},x.title))));
     mi.addEventListener('click',e=>{e.stopPropagation();mi.classList.toggle('open');});
     exm.append(mi);
   }
@@ -402,9 +402,9 @@ if(exCtrl.list.length){
   document.addEventListener('click',e=>{if(!exm.contains(e.target))closeEx();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ex').classList.contains('open'))closeEx();});
 }
-// Keyboard: Alt+, / Alt+. = previous / next example; Shift+Alt+, / Shift+Alt+. = first / last.
+// Keyboard: Alt+, / Alt+. = previous / next lesson; Shift+Alt+, / Shift+Alt+. = first / last.
 // Uses the physical key (e.code) so it works on any layout, and clicks the matching button, so
-// a disabled button (already at the first/last example) is a no-op.
+// a disabled button (already at the first/last lesson) is a no-op.
 document.addEventListener('keydown',e=>{
   if(!e.altKey||e.ctrlKey||e.metaKey||(e.code!=='Comma'&&e.code!=='Period'))return;
   e.preventDefault();e.stopPropagation();

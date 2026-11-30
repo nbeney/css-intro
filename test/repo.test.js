@@ -21,7 +21,7 @@ const EMMET_RE = /cdn\.jsdelivr\.net\/npm\/@emmetio\/codemirror-plugin@([\d.]+)\
 const ICONIFY_RE = /cdn\.jsdelivr\.net\/npm\/iconify-icon@([\d.]+)\//;
 
 test('required files exist, including CNAME', () => {
-  for (const f of ['index.html', 'examples.js', 'lib.js', 'LICENSE', 'CNAME']) {
+  for (const f of ['index.html', 'lessons.js', 'lib.js', 'LICENSE', 'CNAME']) {
     assert.ok(fs.existsSync(path.join(ROOT, f)), `${f} should exist`);
   }
 });
@@ -87,14 +87,14 @@ test('preview is a sandboxed iframe', () => {
   assert.match(html, /<iframe\b[^>]*\bsandbox\b[^>]*>/);
 });
 
-test('lib.js then examples.js, both before the inline app script', () => {
+test('lib.js then lessons.js, both before the inline app script', () => {
   const lib = html.indexOf('<script src="lib.js"></script>');
-  const ex = html.indexOf('<script src="examples.js"></script>');
+  const ex = html.indexOf('<script src="lessons.js"></script>');
   assert.ok(lib >= 0, 'lib.js script tag');
-  assert.ok(ex >= 0, 'examples.js script tag');
-  assert.ok(lib < ex, 'lib.js before examples.js');
+  assert.ok(ex >= 0, 'lessons.js script tag');
+  assert.ok(lib < ex, 'lib.js before lessons.js');
   const appCode = html.indexOf('indexedDB.open');
   assert.ok(appCode >= 0, 'inline app script');
   const inline = html.lastIndexOf('<script>', appCode);
-  assert.ok(ex < inline, 'examples.js before the inline script');
+  assert.ok(ex < inline, 'lessons.js before the inline script');
 });

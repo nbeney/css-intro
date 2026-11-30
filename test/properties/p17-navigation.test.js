@@ -1,18 +1,18 @@
-// Feature: css-intro, Property 17: Example navigation stays within bounds and advances by one
+// Feature: css-intro, Property 17: Lesson navigation stays within bounds and advances by one
 // **Validates: Requirements 8.1, 8.2, 8.4, 8.5, 8.6, 8.7**
 'use strict';
 
 const test = require('node:test');
 const assert = require('node:assert');
 const fc = require('fast-check');
-const { stepIndex, createExamplesController } = require('../../lib.js');
+const { stepIndex, createLessonsController } = require('../../lib.js');
 
 const text = fc.oneof(fc.string({ maxLength: 20 }), fc.string({ unit: 'grapheme', maxLength: 10 }));
-const example = fc.record({ title: text, html: text, css: text });
+const lesson = fc.record({ title: text, html: text, css: text });
 
 const catalogArb = fc
   .uniqueArray(
-    fc.tuple(fc.string({ maxLength: 8 }), fc.array(example, { minLength: 1, maxLength: 4 })),
+    fc.tuple(fc.string({ maxLength: 8 }), fc.array(lesson, { minLength: 1, maxLength: 4 })),
     { selector: ([name]) => name, minLength: 1, maxLength: 5 },
   )
   .map((pairs) => {
@@ -35,7 +35,7 @@ function expectedStep(i, n, dir) {
 
 function makeController(catalog) {
   const state = { html: null, css: null };
-  const ctl = createExamplesController({
+  const ctl = createLessonsController({
     catalog,
     setHtml: (v) => { state.html = v; },
     setCss: (v) => { state.css = v; },
@@ -44,7 +44,7 @@ function makeController(catalog) {
   return { ctl, state };
 }
 
-test('Feature: css-intro, Property 17: Example navigation stays within bounds and advances by one (stepIndex)', () => {
+test('Feature: css-intro, Property 17: Lesson navigation stays within bounds and advances by one (stepIndex)', () => {
   const arb = fc
     .integer({ min: 1, max: 50 })
     .chain((n) => fc.tuple(fc.constant(n), fc.integer({ min: -1, max: n - 1 }), dirArb));
@@ -58,7 +58,7 @@ test('Feature: css-intro, Property 17: Example navigation stays within bounds an
   );
 });
 
-test('Feature: css-intro, Property 17: Example navigation stays within bounds and advances by one (controller sequence)', () => {
+test('Feature: css-intro, Property 17: Lesson navigation stays within bounds and advances by one (controller sequence)', () => {
   fc.assert(
     fc.property(
       catalogArb,
@@ -72,7 +72,7 @@ test('Feature: css-intro, Property 17: Example navigation stays within bounds an
         let model = -1;
         if (startPick !== undefined) {
           model = startPick % n;
-          assert.strictEqual(ctl.loadExample(ctl.list[model]), true);
+          assert.strictEqual(ctl.loadLesson(ctl.list[model]), true);
         }
         assert.strictEqual(ctl.getIndex(), model);
 
@@ -91,14 +91,14 @@ test('Feature: css-intro, Property 17: Example navigation stays within bounds an
   );
 });
 
-test('Feature: css-intro, Property 17: Example navigation stays within bounds and advances by one (clamping at the ends)', () => {
+test('Feature: css-intro, Property 17: Lesson navigation stays within bounds and advances by one (clamping at the ends)', () => {
   fc.assert(
     fc.property(catalogArb, fc.integer({ min: 1, max: 10 }), (catalog, reps) => {
       const { ctl, state } = makeController(catalog);
       const n = ctl.list.length;
 
       // Repeated Alt-Right at N-1 stays at N-1.
-      ctl.loadExample(n - 1);
+      ctl.loadLesson(n - 1);
       for (let k = 0; k < reps; k++) {
         ctl.step(1);
         assert.strictEqual(ctl.getIndex(), n - 1);
@@ -107,7 +107,7 @@ test('Feature: css-intro, Property 17: Example navigation stays within bounds an
       }
 
       // Repeated Alt-Left at 0 stays at 0.
-      ctl.loadExample(0);
+      ctl.loadLesson(0);
       for (let k = 0; k < reps; k++) {
         ctl.step(-1);
         assert.strictEqual(ctl.getIndex(), 0);

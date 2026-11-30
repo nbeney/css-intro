@@ -1,21 +1,21 @@
-// Feature: css-intro, Property 16: Selecting an example loads it exactly and sets navigation position
+// Feature: css-intro, Property 16: Selecting a lesson loads it exactly and sets navigation position
 // **Validates: Requirements 7.7, 8.8**
 'use strict';
 
 const test = require('node:test');
 const assert = require('node:assert');
 const fc = require('fast-check');
-const { createExamplesController } = require('../../lib.js');
+const { createLessonsController } = require('../../lib.js');
 
 const text = fc.oneof(fc.string({ maxLength: 20 }), fc.string({ unit: 'grapheme', maxLength: 10 }));
 
-// fc.record builds a fresh object per value, so every example is a distinct reference
+// fc.record builds a fresh object per value, so every lesson is a distinct reference
 // and list.indexOf(x) is the position of x itself.
-const example = fc.record({ title: text, html: text, css: text });
+const lesson = fc.record({ title: text, html: text, css: text });
 
 const catalogArb = fc
   .uniqueArray(
-    fc.tuple(fc.string({ maxLength: 8 }), fc.array(example, { minLength: 1, maxLength: 4 })),
+    fc.tuple(fc.string({ maxLength: 8 }), fc.array(lesson, { minLength: 1, maxLength: 4 })),
     { selector: ([name]) => name, minLength: 1, maxLength: 5 },
   )
   .map((pairs) => {
@@ -27,7 +27,7 @@ const catalogArb = fc
 // Fake editors: record calls into variables that stand in for editor content.
 function makeController(catalog) {
   const state = { html: null, css: null, htmlCalls: 0, cssCalls: 0, updates: 0 };
-  const ctl = createExamplesController({
+  const ctl = createLessonsController({
     catalog,
     setHtml: (v) => { state.html = v; state.htmlCalls++; },
     setCss: (v) => { state.css = v; state.cssCalls++; },
@@ -36,7 +36,7 @@ function makeController(catalog) {
   return { ctl, state };
 }
 
-test('Feature: css-intro, Property 16: Selecting an example loads it exactly and sets navigation position', () => {
+test('Feature: css-intro, Property 16: Selecting a lesson loads it exactly and sets navigation position', () => {
   fc.assert(
     fc.property(catalogArb, fc.nat(), (catalog, pick) => {
       const { ctl, state } = makeController(catalog);
@@ -44,7 +44,7 @@ test('Feature: css-intro, Property 16: Selecting an example loads it exactly and
       const i = pick % ctl.list.length;
       const x = ctl.list[i];
 
-      assert.strictEqual(ctl.loadExample(x), true);
+      assert.strictEqual(ctl.loadLesson(x), true);
       assert.strictEqual(state.html, x.html);
       assert.strictEqual(state.css, x.css);
       assert.strictEqual(state.htmlCalls, 1);
@@ -56,7 +56,7 @@ test('Feature: css-intro, Property 16: Selecting an example loads it exactly and
   );
 });
 
-test('Feature: css-intro, Property 16: Selecting an example loads it exactly and sets navigation position (sequence of loads)', () => {
+test('Feature: css-intro, Property 16: Selecting a lesson loads it exactly and sets navigation position (sequence of loads)', () => {
   fc.assert(
     fc.property(catalogArb, fc.array(fc.nat(), { minLength: 1, maxLength: 10 }), (catalog, picks) => {
       const { ctl, state } = makeController(catalog);
@@ -64,7 +64,7 @@ test('Feature: css-intro, Property 16: Selecting an example loads it exactly and
       let last = -1;
       for (const p of picks) {
         last = p % n;
-        assert.strictEqual(ctl.loadExample(ctl.list[last]), true);
+        assert.strictEqual(ctl.loadLesson(ctl.list[last]), true);
       }
       const x = ctl.list[last];
       assert.strictEqual(ctl.getIndex(), last);

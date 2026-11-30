@@ -196,21 +196,21 @@
     };
   }
 
-  // ---- Examples: flattened list, Alt-Left/Alt-Right stepping, controller ----
-  function isExample(x) {
+  // ---- Lessons: flattened list, Alt-Left/Alt-Right stepping, controller ----
+  function isLesson(x) {
     return !!x && typeof x === 'object' &&
       typeof x.title === 'string' && typeof x.html === 'string' && typeof x.css === 'string';
   }
 
-  // Groups in definition order, examples in definition order. A group is kept only
-  // if it is a non-empty array whose items are all valid examples. Never throws.
-  function buildExampleList(catalog) {
+  // Groups in definition order, lessons in definition order. A group is kept only
+  // if it is a non-empty array whose items are all valid lessons. Never throws.
+  function buildLessonList(catalog) {
     var out = [];
     if (!catalog || typeof catalog !== 'object') return out;
     try {
       Object.keys(catalog).forEach(function (group) {
         var items = catalog[group];
-        if (!Array.isArray(items) || !items.length || !items.every(isExample)) return;
+        if (!Array.isArray(items) || !items.length || !items.every(isLesson)) return;
         items.forEach(function (x) { out.push(x); });
       });
     } catch (e) {
@@ -227,17 +227,17 @@
     return i;
   }
 
-  // Only loadExample changes the index; editor edits never touch it.
-  function createExamplesController(opts) {
+  // Only loadLesson changes the index; editor edits never touch it.
+  function createLessonsController(opts) {
     opts = opts || {};
-    var list = buildExampleList(opts.catalog);
+    var list = buildLessonList(opts.catalog);
     var index = -1;
 
-    // Example strings may be written with the content on its own lines (a newline right
+    // Lesson strings may be written with the content on its own lines (a newline right
     // after the opening backtick and before the closing one); trim those edge newlines.
     function trimEOL(s) { return typeof s === 'string' ? s.replace(/^\r?\n/, '').replace(/\r?\n[ \t]*$/, '') : ''; }
 
-    function loadExample(x) {
+    function loadLesson(x) {
       var i = typeof x === 'number' ? x : list.indexOf(x);
       if (!(i >= 0 && i < list.length) || i !== Math.floor(i)) return false;
       var ex = list[i];
@@ -252,21 +252,21 @@
 
     function step(dir) {
       if (!list.length) return false;
-      return loadExample(stepIndex(index, list.length, dir));
+      return loadLesson(stepIndex(index, list.length, dir));
     }
 
     return {
       list: list,
       getIndex: function () { return index; },
-      loadExample: loadExample,
+      loadLesson: loadLesson,
       step: step
     };
   }
 
-  lib.isExample = isExample;
-  lib.buildExampleList = buildExampleList;
+  lib.isLesson = isLesson;
+  lib.buildLessonList = buildLessonList;
   lib.stepIndex = stepIndex;
-  lib.createExamplesController = createExamplesController;
+  lib.createLessonsController = createLessonsController;
 
   lib.pipe = pipe;
   lib.b64url = b64url;

@@ -1,24 +1,24 @@
-// Unit tests for the shipped examples catalog (examples.js).
+// Unit tests for the shipped lessons catalog (lessons.js).
 // Requirements: 7.3, 7.5, 7.6
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { findActiveLink, buildExampleList } = require('../lib.js');
+const { findActiveLink, buildLessonList } = require('../lib.js');
 
 function loadCatalog() {
-  const src = fs.readFileSync(path.join(__dirname, '..', 'examples.js'), 'utf8');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'lessons.js'), 'utf8');
   const sandbox = { window: {} };
-  vm.runInNewContext(src, sandbox, { filename: 'examples.js' });
-  return sandbox.window.CSSI_EXAMPLES;
+  vm.runInNewContext(src, sandbox, { filename: 'lessons.js' });
+  return sandbox.window.CSSI_LESSONS;
 }
 
 const catalog = loadCatalog();
 const groups = Object.keys(catalog || {});
 const all = groups.flatMap(g => (catalog[g] || []).map((ex, i) => ({ g, i, ex })));
 
-test('examples.js defines window.CSSI_EXAMPLES as an object', () => {
+test('lessons.js defines window.CSSI_LESSONS as an object', () => {
   assert.equal(typeof catalog, 'object');
   assert.notEqual(catalog, null);
   assert.ok(!Array.isArray(catalog));
@@ -33,7 +33,7 @@ test('every group is a non-empty array with a non-empty name', () => {
   }
 });
 
-test('every example has a non-empty title, html and guide, and a css string', () => {
+test('every lesson has a non-empty title, html and guide, and a css string', () => {
   for (const { g, i, ex } of all) {
     for (const key of ['title', 'html', 'guide']) {
       assert.equal(typeof ex[key], 'string', `${g}[${i}].${key} is not a string`);
@@ -44,13 +44,13 @@ test('every example has a non-empty title, html and guide, and a css string', ()
   }
 });
 
-test('example titles are unique', () => {
+test('lesson titles are unique', () => {
   const titles = all.map(({ ex }) => ex.title);
   const dupes = titles.filter((t, i) => titles.indexOf(t) !== i);
   assert.deepEqual(dupes, []);
 });
 
-test('every example with CSS has a Local_Stylesheet_Link so its CSS is applied', () => {
+test('every lesson with CSS has a Local_Stylesheet_Link so its CSS is applied', () => {
   for (const { g, ex } of all) {
     if (ex.css.trim() === '') continue;
     const link = findActiveLink(ex.html);
@@ -59,6 +59,6 @@ test('every example with CSS has a Local_Stylesheet_Link so its CSS is applied',
   }
 });
 
-test('the controller accepts every shipped example', () => {
-  assert.equal(buildExampleList(catalog).length, all.length);
+test('the controller accepts every shipped lesson', () => {
+  assert.equal(buildLessonList(catalog).length, all.length);
 });

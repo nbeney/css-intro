@@ -10,7 +10,7 @@ const BOX_DIAGRAM = `
   </div>
 </div>`;
 
-window.CSSI_EXAMPLES = {
+window.CSSI_LESSONS = {
 
   /* ======================================================================
      1. GETTING STARTED
