@@ -246,6 +246,7 @@
       if (typeof opts.setHtml === 'function') opts.setHtml(trimEOL(ex.html));
       if (typeof opts.setCss === 'function') opts.setCss(trimEOL(ex.css));
       if (typeof opts.onUpdate === 'function') opts.onUpdate();
+      if (typeof opts.onLoad === 'function') opts.onLoad();
       return true;
     }
 
